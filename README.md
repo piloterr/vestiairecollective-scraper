@@ -336,7 +336,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
-| `pagination.total_pages` | object |  |
+| `pagination.total_pages` | null |  |
 | `pagination.total_results` | integer |  |
 
 ## Code examples in other languages
