@@ -15,8 +15,8 @@ Use it for listing monitoring, price benchmarks, stock sourcing or market analyt
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Vestiaire Collective Product API](#vestiaire-collective-product-api) | `/v2/vestiairecollective/product` | 2 | Fetch one Vestiaire Collective listing by product URL. The response is a flat object with price, size, condition, and seller. |
-| [Vestiaire Collective Search API](#vestiaire-collective-search-api) | `/v2/vestiairecollective/search` | 2 | Search Vestiaire Collective by keyword or catalog URL. Each card has brand, name, price, size, and a product link. |
+| [Vestiaire Collective Product API](#vestiaire-collective-product-api) | `/v2/vestiairecollective/product` | 200 | Fetch one Vestiaire Collective listing by product URL. The response is a flat object with price, size, condition, and seller. |
+| [Vestiaire Collective Search API](#vestiaire-collective-search-api) | `/v2/vestiairecollective/search` | 200 | Search Vestiaire Collective by keyword or catalog URL. Each card has brand, name, price, size, and a product link. |
 
 ## Table of contents
 
@@ -49,7 +49,7 @@ pip install requests        # Python
 
 Fetch one Vestiaire Collective listing by product URL. The response is a flat object with price, size, condition, and seller.
 
-`GET | POST https://api.piloterr.com/v2/vestiairecollective/product` · **2 credits per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/vestiairecollective/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -205,7 +205,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 Search Vestiaire Collective by keyword or catalog URL. Each card has brand, name, price, size, and a product link.
 
-`GET | POST https://api.piloterr.com/v2/vestiairecollective/search` · **2 credits per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/vestiairecollective/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -381,7 +381,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/vestiairecollective/product` **2**, `/v2/vestiairecollective/search` **2**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/vestiairecollective/product` **200**, `/v2/vestiairecollective/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
 
 ### What data does the Vestiaire Collective API return?
 
