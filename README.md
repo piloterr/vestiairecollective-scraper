@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Vestiaire Collective Scraper API by Piloterr – scrape Vestiaire Collective data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=vestiairecollective-scraper"><img src="images/banner.png" alt="Vestiaire Collective Scraper API by Piloterr – scrape Vestiaire Collective data as JSON" width="100%"></a>
 </p>
 
 # Vestiaire Collective Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=vestiairecollective-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Vestiaire Collective Scraper API** lets you extract public data from Vestiaire Collective as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Vestiaire Collective Product API** — Fetch one Vestiaire Collective listing by product URL.
-- **Vestiaire Collective Search API** — Search Vestiaire Collective by keyword or catalog URL.
+- **Vestiaire Collective Product API** — Read one Vestiaire Collective listing by product URL: price, brand, size, condition, colour, pictures and seller data.
+- **Vestiaire Collective Search API** — Search Vestiaire Collective by keyword or catalog URL: brand, name, price, size, shipping country and link of each resale listing.
 
 Use it for listing monitoring, price benchmarks, stock sourcing or market analytics on second-hand and vehicle marketplaces.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Vestiaire Collective Product API](#vestiaire-collective-product-api) | `/v2/vestiairecollective/product` | 200 | Fetch one Vestiaire Collective listing by product URL. The response is a flat object with price, size, condition, and seller. |
-| [Vestiaire Collective Search API](#vestiaire-collective-search-api) | `/v2/vestiairecollective/search` | 200 | Search Vestiaire Collective by keyword or catalog URL. Each card has brand, name, price, size, and a product link. |
+| [Vestiaire Collective Product API](#vestiaire-collective-product-api) | `/v2/vestiairecollective/product` | 200 | Read one Vestiaire Collective listing by product URL |
+| [Vestiaire Collective Search API](#vestiaire-collective-search-api) | `/v2/vestiairecollective/search` | 200 | Search Vestiaire Collective by keyword or catalog URL |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for listing monitoring, price benchmarks, stock sourcing or market analyt
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=vestiairecollective-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Vestiaire Collective Product API
 
-Fetch one Vestiaire Collective listing by product URL. The response is a flat object with price, size, condition, and seller.
+Read one Vestiaire Collective listing by product URL: price, brand, size, condition, colour, pictures and seller data.
 
 `GET | POST https://api.piloterr.com/v2/vestiairecollective/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Fetch one Vestiaire Collective listing by product URL. The response is a flat ob
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | A vestiairecollective.com product URL ending in the item id and .shtml. The response is one flat listing. price is the number on the page and price_display is that amount as written. A keyword or a search URL returns 400… |
+| `query` | string | ✅ | A vestiairecollective.com product URL ending in the item id and .shtml. A keyword or a search URL returns 400. |
 | `return_page_source` | boolean | — | Default false. true replaces the listing with result, the rendered HTML. |
 
 ### Python example
@@ -93,6 +93,7 @@ type VestiaireCollectiveProduct = {
   image?: string;
   model?: string;
   price?: number;
+  images?: string[];
   category?: string;
   currency?: string;
   material?: string;
@@ -105,9 +106,8 @@ type VestiaireCollectiveProduct = {
   negotiable?: boolean;
   ships_from?: string;
   description?: string;
-  offer_count?: number;
-  seller_name?: string;
   subcategory?: string;
+  seller_badge?: string;
   [key: string]: unknown;
 };
 
@@ -144,30 +144,33 @@ Example response from the API reference, abridged — real values depend on the 
 ```json
 {
   "id": "73024488",
-  "url": "https://www.vestiairecollective.com/vetements-femme/vestes/chanel/vesteblouson-chanel-la-petite-veste-noire-en-tweed-rose-73024488.shtml",
-  "name": "Blouson en tweed La Petite Veste Noire",
+  "url": "https://www.vestiairecollective.com/women-clothing/jackets/chanel/pink-tweed-la-petite-veste-noire-chanel-jacket-73024488.shtml",
+  "name": "La Petite Veste Noire tweed jacket",
   "size": "34 FR",
-  "sold": false,
+  "sold": true,
   "brand": "Chanel",
-  "color": "Rose",
+  "color": "Pink",
   "image": "https://images.vestiairecollective.com/images/resized/w=1024,q=75,f=auto,/produit/73024488-1_2.jpg",
   "model": "La Petite Veste Noire",
   "price": 1315,
-  "category": "Vestes",
+  "images": [
+    "https://images.vestiairecollective.com/images/resized/w=1024,q=75,f=auto,/produit/73024488-1_2.jpg",
+    "https://images.vestiairecollective.com/images/resized/w=1024,q=75,f=auto,/produit/73024488-2_2.jpg"
+  ],
+  "category": "Jackets",
   "currency": "EUR",
   "material": "Tweed",
-  "universe": "Femme",
+  "universe": "Women",
   "available": true,
   "brand_url": "https://www.vestiairecollective.com/chanel/",
-  "condition": "Très bon état",
+  "condition": "Very good condition",
   "listed_at": "2026-10-30T12:00:51Z",
-  "like_count": 14,
-  "negotiable": true,
+  "like_count": 25,
+  "negotiable": false,
   "ships_from": "France",
-  "description": "Veste pour femme Chanel La Petite Veste Noire en tweed rose. Très bon état. Taille 34 FR.",
-  "offer_count": 3,
-  "seller_name": "example",
-  "subcategory": "Blouson"
+  "description": "Women's Chanel La Petite Veste Noire jacket in pink tweed. Very good condition. Size 34 FR.",
+  "subcategory": "Jackets",
+  "seller_badge": "Expert"
 }
 ```
 
@@ -175,35 +178,35 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `url` | string |  |
-| `name` | string |  |
-| `size` | string |  |
-| `sold` | boolean |  |
-| `brand` | string |  |
-| `color` | string |  |
-| `image` | string |  |
-| `model` | string |  |
-| `price` | integer |  |
-| `category` | string |  |
-| `currency` | string |  |
-| `material` | string |  |
-| `universe` | string |  |
-| `available` | boolean |  |
-| `brand_url` | string |  |
-| `condition` | string |  |
-| `listed_at` | string |  |
-| `like_count` | integer |  |
-| `negotiable` | boolean |  |
-| `ships_from` | string |  |
-| `description` | string |  |
-| `offer_count` | integer |  |
-| `seller_name` | string |  |
-| `subcategory` | string |  |
+| `id` | string | Listing identifier. |
+| `url` | string | Listing URL. |
+| `name` | string | Listing title. |
+| `size` | string | Size and size standard, when the item has one. |
+| `sold` | boolean | Whether the item is sold. |
+| `brand` | string | Brand. |
+| `color` | string | Colour. |
+| `image` | string | Main picture URL. |
+| `model` | string | Model line, when given. |
+| `price` | integer | Price as a number. |
+| `images` | string[] | All picture URLs. |
+| `category` | string | Category. |
+| `currency` | string | Currency code. |
+| `material` | string | Material. |
+| `universe` | string | Department, for example Women. |
+| `available` | boolean | Availability flag given by the site. |
+| `brand_url` | string | Brand page URL. |
+| `condition` | string | Condition. |
+| `listed_at` | string | Publication date (ISO 8601). |
+| `like_count` | integer | Number of likes. |
+| `negotiable` | boolean | Whether offers are accepted. |
+| `ships_from` | string | Country the parcel leaves from. |
+| `description` | string | Listing description. |
+| `subcategory` | string | Subcategory. |
+| `seller_badge` | string | Seller badge. |
 
 ## Vestiaire Collective Search API
 
-Search Vestiaire Collective by keyword or catalog URL. Each card has brand, name, price, size, and a product link.
+Search Vestiaire Collective by keyword or catalog URL: brand, name, price, size, shipping country and link of each resale listing.
 
 `GET | POST https://api.piloterr.com/v2/vestiairecollective/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -211,9 +214,9 @@ Search Vestiaire Collective by keyword or catalog URL. Each card has brand, name
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | A keyword or a vestiairecollective.com search or category URL. Empty, another host, or a product URL returns 400. A keyword searches www.vestiairecollective.com. A full URL keeps its host. Each card has price as a number… |
-| `page` | number | — | Page number starting at 1. Omit it for page 1, which has no /p-N/ segment. Page 2 requests /p-2/ and sets pagination.page to 2. pagination.next is the next catalog URL, or null on the last page. A value below 1 returns 4… |
-| `return_page_source` | boolean | — | Default false. true replaces results and pagination with result, the rendered HTML. |
+| `query` | string | ✅ | A keyword, or a search or category URL on vestiairecollective.com. A keyword searches www.vestiairecollective.com; a URL keeps its host. |
+| `page` | number | — | Page number, starting at 1. Without it, the page written in the URL is read, else page 1. |
+| `return_page_source` | boolean | — | Return the rendered HTML in result instead of the parsed cards. |
 
 ### Python example
 
@@ -321,7 +324,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Listing cards: id, brand, name, url, image, price, price_display, original_price, original_price_display, currency, size, ships_from and tags. Fields a card doe |
 | `results[].id` | string |  |
 | `results[].url` | string |  |
 | `results[].name` | string |  |
@@ -332,7 +335,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].currency` | string |  |
 | `results[].ships_from` | string |  |
 | `results[].price_display` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page, total_results, total_pages (null when the count is capped) and next (URL of the following page or null). |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -366,7 +369,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Vestiaire Collective plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Vestiaire Collective plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=vestiairecollective-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -382,7 +385,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/vestiairecollective/product` **200**, `/v2/vestiairecollective/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/vestiairecollective/product` **200**, `/v2/vestiairecollective/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=vestiairecollective-scraper) for plans.
 
 ### What data does the Vestiaire Collective API return?
 
@@ -418,31 +421,31 @@ Use Piloterr from your own language with a typed client:
 
 ## Related scrapers
 
+- [Agriaffaires Scraper API](https://github.com/piloterr/agriaffaires-scraper)
+- [AllKeyShop Scraper API](https://github.com/piloterr/allkeyshop-scraper)
+- [Amber Scraper API](https://github.com/piloterr/amberstudent-scraper)
 - [Aqar Scraper API](https://github.com/piloterr/aqar-scraper)
-- [Automobile.tn Scraper API](https://github.com/piloterr/automobiletn-scraper)
-- [Autoplius Scraper API](https://github.com/piloterr/autoplius-scraper)
-- [AutoScout24 Scraper API](https://github.com/piloterr/autoscout24-scraper)
-- [Autotalli Scraper API](https://github.com/piloterr/autotalli-scraper)
-- [Autotrader Scraper API](https://github.com/piloterr/autotrader-scraper)
+- [Arabam Scraper API](https://github.com/piloterr/arabam-scraper)
+- [Artnet Scraper API](https://github.com/piloterr/artnet-scraper)
 - [All Piloterr scrapers on GitHub](https://github.com/piloterr)
 
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=vestiairecollective-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=vestiairecollective-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=vestiairecollective-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=vestiairecollective-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Vestiaire Collective is a trademark of its respective owner. This repository is not affiliated with or endorsed by Vestiaire Collective. Examples are released under the MIT license.</sub>
